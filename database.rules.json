@@ -1,0 +1,301 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "users": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active'",
+      ".indexOn": ["role", "status", "franchiseId", "createdAt"],
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || (root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active'))",
+        ".write": "auth != null && ((root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active') || (auth.uid == $uid && !data.exists() && newData.hasChildren(['uid', 'email', 'role', 'status']) && newData.child('uid').val() == $uid && newData.child('role').val() == 'public_viewer' && newData.child('status').val() == 'active') || (auth.uid == $uid && data.exists() && newData.child('uid').val() == $uid && newData.child('role').val() == data.child('role').val() && newData.child('status').val() == data.child('status').val() && newData.child('franchiseId').val() == data.child('franchiseId').val() && newData.child('scorerTier').val() == data.child('scorerTier').val()))"
+      }
+    },
+
+    "accessRequests": {
+      ".read": "auth != null && ((root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active') || (query.orderByChild == 'uid' && query.equalTo == auth.uid))",
+      ".indexOn": ["status", "uid", "createdAt"],
+      "$requestId": {
+        ".read": "auth != null && (data.child('uid').val() == auth.uid || (root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active'))",
+        ".write": "auth != null && ((root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active') || (!data.exists() && newData.hasChildren(['id', 'uid', 'email', 'requestedRole', 'status', 'createdAt']) && newData.child('uid').val() == auth.uid && newData.child('status').val() == 'pending' && (newData.child('requestedRole').val() == 'franchise_owner' || newData.child('requestedRole').val() == 'auctioneer' || newData.child('requestedRole').val() == 'scorer')))"
+      }
+    },
+
+    "seasons": {
+      ".read": true,
+      ".indexOn": ["year", "isActive"],
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active'"
+    },
+
+    "tournaments": {
+      ".read": "(auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'auctioneer' || root.child('users').child(auth.uid).child('role').val() == 'scorer' || root.child('users').child(auth.uid).child('role').val() == 'franchise_owner')) || (query.orderByChild == 'isPublished' && query.equalTo == true)",
+      ".indexOn": ["seasonId", "status", "isPublished"],
+      "$tournamentId": {
+        ".read": "data.child('status').val() != 'draft' || (auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active')",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active'"
+      }
+    },
+
+    "tournamentOfficials": {
+      "$tournamentId": {
+        ".read": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || data.child(auth.uid).exists())",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active'"
+      }
+    },
+
+    "franchises": {
+      "$tournamentId": {
+        ".read": "root.child('tournaments').child($tournamentId).child('status').val() != 'draft' || (auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && root.child('users').child(auth.uid).child('role').val() == 'admin')",
+        ".indexOn": ["shortCode", "status"],
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active'",
+        "$franchiseId": {
+          "memberUids": {
+            ".read": false,
+            ".write": false
+          },
+          "purseRemaining": {
+            ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('users').child(auth.uid).child('role').val() == 'auctioneer' && root.child('tournamentOfficials').child($tournamentId).child(auth.uid).exists()))"
+          },
+          "retainedCount": {
+            ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('users').child(auth.uid).child('role').val() == 'auctioneer' && root.child('tournamentOfficials').child($tournamentId).child(auth.uid).exists()))"
+          }
+        }
+      }
+    },
+
+    "franchiseMembers": {
+      "$tournamentId": {
+        ".read": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('users').child(auth.uid).child('role').val() == 'auctioneer' && root.child('tournamentOfficials').child($tournamentId).child(auth.uid).exists()))",
+        "$franchiseId": {
+          ".read": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('users').child(auth.uid).child('role').val() == 'franchise_owner' && (data.child(auth.uid).exists() || root.child('users').child(auth.uid).child('franchiseId').val() == $franchiseId)))",
+          ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active'"
+        }
+      }
+    },
+
+    "players": {
+      "$tournamentId": {
+        ".read": "root.child('tournaments').child($tournamentId).child('status').val() != 'draft' || (auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && root.child('users').child(auth.uid).child('role').val() == 'admin')",
+        ".indexOn": ["auctionStatus", "registrationStatus", "role", "marqueeSet", "auctionRound"],
+        ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('users').child(auth.uid).child('role').val() == 'auctioneer' && root.child('tournamentOfficials').child($tournamentId).child(auth.uid).exists()))",
+        "$playerId": {
+          ".validate": "!newData.hasChild('email') && !newData.hasChild('phone') && !newData.hasChild('residentialAddress') && !newData.hasChild('village') && !newData.hasChild('dateOfBirth') && !newData.hasChild('emergencyContactName') && !newData.hasChild('emergencyContactPhone')"
+        }
+      }
+    },
+
+    "playerContacts": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active'",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active'"
+    },
+
+    "auctions": {
+      "$tournamentId": {
+        ".read": "root.child('tournaments').child($tournamentId).child('status').val() != 'draft' || (auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active')",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('users').child(auth.uid).child('role').val() == 'auctioneer' && root.child('tournamentOfficials').child($tournamentId).child(auth.uid).exists()))"
+      }
+    },
+
+    "auctionRounds": {
+      "$tournamentId": {
+        ".read": "root.child('tournaments').child($tournamentId).child('status').val() != 'draft' || (auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active')",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('users').child(auth.uid).child('role').val() == 'auctioneer' && root.child('tournamentOfficials').child($tournamentId).child(auth.uid).exists()))"
+      }
+    },
+
+    "draftOrders": {
+      "$tournamentId": {
+        ".read": "root.child('tournaments').child($tournamentId).child('status').val() != 'draft' || (auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active')",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('users').child(auth.uid).child('role').val() == 'auctioneer' && root.child('tournamentOfficials').child($tournamentId).child(auth.uid).exists()))"
+      }
+    },
+
+    "bids": {
+      "$tournamentId": {
+        ".read": "root.child('tournaments').child($tournamentId).child('status').val() != 'draft' || (auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active')",
+        ".indexOn": ["playerId", "timestamp", "franchiseId"],
+        "$bidId": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && !data.exists() && newData.hasChildren(['id', 'auctionId', 'tournamentId', 'playerId', 'franchiseId', 'bidderUid', 'amount', 'timestamp']) && newData.child('bidderUid').val() == auth.uid && newData.child('amount').isNumber() && newData.child('amount').val() > 0 && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('users').child(auth.uid).child('role').val() == 'auctioneer' && root.child('tournamentOfficials').child($tournamentId).child(auth.uid).exists()) || (root.child('users').child(auth.uid).child('role').val() == 'franchise_owner' && (root.child('users').child(auth.uid).child('franchiseId').val() == newData.child('franchiseId').val() || root.child('franchiseMembers').child($tournamentId).child(newData.child('franchiseId').val()).child(auth.uid).exists())))"
+        }
+      }
+    },
+
+    "purchases": {
+      "$tournamentId": {
+        ".read": "root.child('tournaments').child($tournamentId).child('status').val() != 'draft' || (auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active')",
+        ".indexOn": ["franchiseId", "playerId", "timestamp"],
+        ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('users').child(auth.uid).child('role').val() == 'auctioneer' && root.child('tournamentOfficials').child($tournamentId).child(auth.uid).exists()))"
+      }
+    },
+
+    "retentions": {
+      "$tournamentId": {
+        ".read": "root.child('tournaments').child($tournamentId).child('status').val() != 'draft' || (auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active')",
+        ".indexOn": ["franchiseId", "playerId"],
+        ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('users').child(auth.uid).child('role').val() == 'auctioneer' && root.child('tournamentOfficials').child($tournamentId).child(auth.uid).exists()))"
+      }
+    },
+
+    "squads": {
+      "$tournamentId": {
+        ".read": "root.child('tournaments').child($tournamentId).child('status').val() != 'draft' || (auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active')",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('users').child(auth.uid).child('role').val() == 'auctioneer' && root.child('tournamentOfficials').child($tournamentId).child(auth.uid).exists()))"
+      }
+    },
+
+    "matches": {
+      "$tournamentId": {
+        ".read": "root.child('tournaments').child($tournamentId).child('status').val() != 'draft' || (auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active')",
+        ".indexOn": ["status", "matchNumber"],
+        "$matchId": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (data.exists() && data.child('isScorecardLocked').val() != true && newData.child('isScorecardLocked').val() == data.child('isScorecardLocked').val() && root.child('users').child(auth.uid).child('role').val() == 'scorer' && root.child('users').child(auth.uid).child('scorerTier').val() == 'chief_scorer' && data.child('chiefScorerUid').val() == auth.uid && root.child('tournamentOfficials').child($tournamentId).child(auth.uid).exists()))"
+        }
+      }
+    },
+
+    "innings": {
+      "$tournamentId": {
+        ".read": "root.child('tournaments').child($tournamentId).child('status').val() != 'draft' || (auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active')",
+        "$matchId": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('matches').child($tournamentId).child($matchId).child('isScorecardLocked').val() != true && root.child('users').child(auth.uid).child('role').val() == 'scorer' && root.child('tournamentOfficials').child($tournamentId).child(auth.uid).exists() && (root.child('matches').child($tournamentId).child($matchId).child('assignedScorerUids').child(auth.uid).val() == true || root.child('matches').child($tournamentId).child($matchId).child('chiefScorerUid').val() == auth.uid)))"
+        }
+      }
+    },
+
+    "ballEvents": {
+      "$tournamentId": {
+        ".read": "root.child('tournaments').child($tournamentId).child('status').val() != 'draft' || (auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active')",
+        "$matchId": {
+          ".indexOn": ["timestamp", "inningsId", "sequenceNumber"],
+          ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('matches').child($tournamentId).child($matchId).child('isScorecardLocked').val() != true && root.child('users').child(auth.uid).child('role').val() == 'scorer' && root.child('tournamentOfficials').child($tournamentId).child(auth.uid).exists() && (root.child('matches').child($tournamentId).child($matchId).child('assignedScorerUids').child(auth.uid).val() == true || root.child('matches').child($tournamentId).child($matchId).child('chiefScorerUid').val() == auth.uid)))"
+        }
+      }
+    },
+
+    "scorecards": {
+      "$tournamentId": {
+        ".read": "root.child('tournaments').child($tournamentId).child('status').val() != 'draft' || (auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active')",
+        "$matchId": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('matches').child($tournamentId).child($matchId).child('isScorecardLocked').val() != true && root.child('users').child(auth.uid).child('role').val() == 'scorer' && root.child('tournamentOfficials').child($tournamentId).child(auth.uid).exists() && (root.child('matches').child($tournamentId).child($matchId).child('assignedScorerUids').child(auth.uid).val() == true || root.child('matches').child($tournamentId).child($matchId).child('chiefScorerUid').val() == auth.uid)))"
+        }
+      }
+    },
+
+    "partnerships": {
+      "$tournamentId": {
+        ".read": "root.child('tournaments').child($tournamentId).child('status').val() != 'draft' || (auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active')",
+        "$matchId": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('matches').child($tournamentId).child($matchId).child('isScorecardLocked').val() != true && root.child('users').child(auth.uid).child('role').val() == 'scorer' && root.child('tournamentOfficials').child($tournamentId).child(auth.uid).exists() && (root.child('matches').child($tournamentId).child($matchId).child('assignedScorerUids').child(auth.uid).val() == true || root.child('matches').child($tournamentId).child($matchId).child('chiefScorerUid').val() == auth.uid)))"
+        }
+      }
+    },
+
+    "fallOfWickets": {
+      "$tournamentId": {
+        ".read": "root.child('tournaments').child($tournamentId).child('status').val() != 'draft' || (auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active')",
+        "$matchId": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('matches').child($tournamentId).child($matchId).child('isScorecardLocked').val() != true && root.child('users').child(auth.uid).child('role').val() == 'scorer' && root.child('tournamentOfficials').child($tournamentId).child(auth.uid).exists() && (root.child('matches').child($tournamentId).child($matchId).child('assignedScorerUids').child(auth.uid).val() == true || root.child('matches').child($tournamentId).child($matchId).child('chiefScorerUid').val() == auth.uid)))"
+        }
+      }
+    },
+
+    "superOvers": {
+      "$tournamentId": {
+        ".read": "root.child('tournaments').child($tournamentId).child('status').val() != 'draft' || (auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active')",
+        "$matchId": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('matches').child($tournamentId).child($matchId).child('isScorecardLocked').val() != true && root.child('users').child(auth.uid).child('role').val() == 'scorer' && root.child('tournamentOfficials').child($tournamentId).child(auth.uid).exists() && (root.child('matches').child($tournamentId).child($matchId).child('assignedScorerUids').child(auth.uid).val() == true || root.child('matches').child($tournamentId).child($matchId).child('chiefScorerUid').val() == auth.uid)))"
+        }
+      }
+    },
+
+    "pointsTable": {
+      "$tournamentId": {
+        ".read": "root.child('tournaments').child($tournamentId).child('status').val() != 'draft' || (auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active')",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('users').child(auth.uid).child('role').val() == 'scorer' && root.child('users').child(auth.uid).child('scorerTier').val() == 'chief_scorer' && root.child('tournamentOfficials').child($tournamentId).child(auth.uid).exists()))"
+      }
+    },
+
+    "playerStats": {
+      "$tournamentId": {
+        ".read": "root.child('tournaments').child($tournamentId).child('status').val() != 'draft' || (auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active')",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('users').child(auth.uid).child('role').val() == 'scorer' && root.child('users').child(auth.uid).child('scorerTier').val() == 'chief_scorer' && root.child('tournamentOfficials').child($tournamentId).child(auth.uid).exists()))"
+      }
+    },
+
+    "announcements": {
+      "$tournamentId": {
+        ".read": "root.child('tournaments').child($tournamentId).child('status').val() != 'draft' || (auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active')",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active'"
+      }
+    },
+
+    "backupMeta": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active'",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active'"
+    },
+
+    "tournamentArchives": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active'",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active'"
+    },
+
+    "independentTeams": {
+      ".read": true,
+      ".indexOn": ["teamCategory", "createdAt"],
+      "$teamId": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (newData.exists() && root.child('users').child(auth.uid).child('role').val() == 'scorer' && root.child('users').child(auth.uid).child('scorerTier').val() == 'chief_scorer'))"
+      }
+    },
+
+    "standaloneMatches": {
+      ".read": "(auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'scorer')) || (query.orderByChild == 'isPublished' && query.equalTo == true)",
+      ".indexOn": ["matchType", "status", "isPublished", "scheduledAt"],
+      "$matchId": {
+        ".read": "data.child('isPublished').val() == true || (auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'scorer'))",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (newData.exists() && root.child('users').child(auth.uid).child('role').val() == 'scorer' && root.child('users').child(auth.uid).child('scorerTier').val() == 'chief_scorer' && (!data.exists() || (data.child('isScorecardLocked').val() != true && newData.child('isScorecardLocked').val() == data.child('isScorecardLocked').val()))))"
+      }
+    },
+
+    "standaloneInnings": {
+      "$matchId": {
+        ".read": "root.child('standaloneMatches').child($matchId).child('isPublished').val() == true || (auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'scorer'))",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('standaloneMatches').child($matchId).child('isScorecardLocked').val() != true && root.child('users').child(auth.uid).child('role').val() == 'scorer' && (root.child('standaloneMatches').child($matchId).child('assignedScorerUids').child(auth.uid).val() == true || root.child('standaloneMatches').child($matchId).child('chiefScorerUid').val() == auth.uid || root.child('users').child(auth.uid).child('scorerTier').val() == 'chief_scorer')))"
+      }
+    },
+
+    "standaloneBallEvents": {
+      "$matchId": {
+        ".read": "root.child('standaloneMatches').child($matchId).child('isPublished').val() == true || (auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'scorer'))",
+        ".indexOn": ["timestamp", "inningsId", "sequenceNumber"],
+        ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('standaloneMatches').child($matchId).child('isScorecardLocked').val() != true && root.child('users').child(auth.uid).child('role').val() == 'scorer' && (root.child('standaloneMatches').child($matchId).child('assignedScorerUids').child(auth.uid).val() == true || root.child('standaloneMatches').child($matchId).child('chiefScorerUid').val() == auth.uid || root.child('users').child(auth.uid).child('scorerTier').val() == 'chief_scorer')))"
+      }
+    },
+
+    "standaloneScorecards": {
+      "$matchId": {
+        ".read": "root.child('standaloneMatches').child($matchId).child('isPublished').val() == true || (auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'scorer'))",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('standaloneMatches').child($matchId).child('isScorecardLocked').val() != true && root.child('users').child(auth.uid).child('role').val() == 'scorer' && (root.child('standaloneMatches').child($matchId).child('assignedScorerUids').child(auth.uid).val() == true || root.child('standaloneMatches').child($matchId).child('chiefScorerUid').val() == auth.uid || root.child('users').child(auth.uid).child('scorerTier').val() == 'chief_scorer')))"
+      }
+    },
+
+    "standaloneSuperOvers": {
+      "$matchId": {
+        ".read": "root.child('standaloneMatches').child($matchId).child('isPublished').val() == true || (auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'scorer'))",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('standaloneMatches').child($matchId).child('isScorecardLocked').val() != true && root.child('users').child(auth.uid).child('role').val() == 'scorer' && (root.child('standaloneMatches').child($matchId).child('assignedScorerUids').child(auth.uid).val() == true || root.child('standaloneMatches').child($matchId).child('chiefScorerUid').val() == auth.uid || root.child('users').child(auth.uid).child('scorerTier').val() == 'chief_scorer')))"
+      }
+    },
+
+    "overallPlayerStats": {
+      ".read": true,
+      ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && (root.child('users').child(auth.uid).child('role').val() == 'admin' || (root.child('users').child(auth.uid).child('role').val() == 'scorer' && root.child('users').child(auth.uid).child('scorerTier').val() == 'chief_scorer'))"
+    },
+
+    "auditLogs": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'admin' && root.child('users').child(auth.uid).child('status').val() == 'active'",
+      ".indexOn": ["timestamp", "entityType"],
+      "$logId": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() == 'active' && !data.exists() && newData.hasChildren(['id', 'actorUid', 'actorEmail', 'actorRole', 'action', 'entityType', 'entityId', 'summary', 'timestamp']) && newData.child('actorUid').val() == auth.uid && newData.child('actorRole').val() == root.child('users').child(auth.uid).child('role').val() && (root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'auctioneer' || root.child('users').child(auth.uid).child('role').val() == 'scorer' || root.child('users').child(auth.uid).child('role').val() == 'franchise_owner')"
+      }
+    }
+  }
+}

@@ -1,0 +1,142 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --pp-navy-canvas: #050a14;
+    --pp-navy-surface: #0a1428;
+    --pp-navy-elevated: #10203e;
+    --pp-obsidian: #03060c;
+    --pp-gold: #d4af37;
+    --pp-gold-bright: #f4d576;
+    --pp-gold-deep: #9c7a1d;
+    --pp-silver: #cbd5e1;
+    --pp-border: rgba(255, 255, 255, 0.09);
+    --font-display: 'Outfit', 'Noto Sans Devanagari', 'Noto Sans Bengali', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', 'Noto Sans Bengali', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--pp-navy-canvas);
+    color: #f1f5f9;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Broadcast Stadium Atmospheric Layering */
+.stadium-atmosphere {
+  background-color: #050a14;
+  background-image:
+    radial-gradient(65% 42% at 15% -5%, rgba(212, 175, 55, 0.11) 0%, transparent 65%),
+    radial-gradient(55% 42% at 88% 0%, rgba(56, 114, 214, 0.14) 0%, transparent 65%),
+    radial-gradient(80% 50% at 50% 105%, rgba(16, 40, 82, 0.35) 0%, transparent 70%),
+    linear-gradient(180deg, #050a14 0%, #071021 55%, #040811 100%);
+}
+
+.broadcast-glass {
+  background: linear-gradient(165deg, rgba(16, 31, 61, 0.72) 0%, rgba(8, 16, 33, 0.88) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 18px 44px -24px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.broadcast-glass-obsidian {
+  background: linear-gradient(165deg, rgba(10, 18, 35, 0.86) 0%, rgba(4, 8, 17, 0.94) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(203, 213, 225, 0.12);
+  box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.broadcast-glass-gold {
+  background: linear-gradient(160deg, rgba(25, 39, 71, 0.84) 0%, rgba(9, 17, 34, 0.94) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  box-shadow:
+    0 20px 54px -24px rgba(0, 0, 0, 0.82),
+    0 0 40px -18px rgba(212, 175, 55, 0.2),
+    inset 0 1px 0 rgba(244, 213, 118, 0.14);
+}
+
+.gold-metallic-text {
+  background: linear-gradient(135deg, #fff3c4 0%, #e7c667 42%, #b98b24 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gold-metallic-btn {
+  background: linear-gradient(135deg, #f3d37a 0%, #d4af37 55%, #b48a1e 100%);
+  color: #050a14;
+  box-shadow: 0 10px 26px -10px rgba(212, 175, 55, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.gold-metallic-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #f7df94 0%, #e1bc45 55%, #c59724 100%);
+  transform: translateY(-1px);
+}
+
+.gold-metallic-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.pitch-grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(212, 175, 55, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+@keyframes shimmerSweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.shimmer-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.shimmer-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.08), transparent);
+  animation: shimmerSweep 1.6s infinite cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes floodlightSweep {
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.04); }
+}
+
+.floodlight-glow {
+  animation: floodlightSweep 4.5s ease-in-out infinite;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

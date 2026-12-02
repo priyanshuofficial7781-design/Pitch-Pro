@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#060D1A"/>
+  <rect x="20" y="20" width="472" height="472" rx="96" stroke="#D4AF37" stroke-opacity="0.35" stroke-width="4"/>
+  <!-- Shield Crest -->
+  <path d="M256 76L396 124V242C396 334 334 402 256 436C178 402 116 334 116 242V124L256 76Z" fill="#0D1B35" stroke="#D4AF37" stroke-width="10"/>
+  <!-- Cricket Stumps & Bails -->
+  <rect x="206" y="168" width="12" height="176" rx="4" fill="#F8FAFC"/>
+  <rect x="250" y="168" width="12" height="176" rx="4" fill="#F8FAFC"/>
+  <rect x="294" y="168" width="12" height="176" rx="4" fill="#F8FAFC"/>
+  <rect x="200" y="152" width="46" height="10" rx="5" fill="#D4AF37"/>
+  <rect x="266" y="152" width="46" height="10" rx="5" fill="#D4AF37"/>
+  <!-- Seam Gold Ring -->
+  <circle cx="256" cy="264" r="34" fill="#D4AF37"/>
+  <path d="M234 244C248 258 264 258 278 244M234 284C248 270 264 270 278 284" stroke="#060D1A" stroke-width="5" stroke-linecap="round"/>
+</svg>
